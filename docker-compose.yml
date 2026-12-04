@@ -1,0 +1,9 @@
+name: cookies-project
+
+include:
+  - images/phpCookies.yml
+
+networks:
+  cookies-php:
+    name: cookies-php
+    driver: bridge

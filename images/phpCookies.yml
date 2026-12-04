@@ -1,0 +1,14 @@
+services:
+  videoclub2:
+    build: ../backend
+    container_name: cookies-php
+    image: cookies-php:latest
+    ports:
+      - "8080:80"
+    volumes:
+      - ../backend/cookies:/var/www/html/cookies
+    environment:
+      - XDEBUG_MODE=debug
+      - PHP_IDE_CONFIG=serverName=localhost
+    networks:
+      - cookies-php
