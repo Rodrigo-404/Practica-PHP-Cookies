@@ -1,5 +1,5 @@
 services:
-  videoclub2:
+  cookies-php:
     build: ../backend
     container_name: cookies-php
     image: cookies-php:latest
