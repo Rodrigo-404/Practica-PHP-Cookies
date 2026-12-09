@@ -22,34 +22,18 @@ class UserServices
     /**
      * @param UserRepository $repository
      */
-    public function __construct(UserRepository $repository)
-    {
+    public function __construct(UserRepository $repository) {
         $this->repository = $repository;
     }
 
-    /**
-     * @throws UserNotExistsException
-     * @throws BadPasswordException
-     */
-    public function checkUserInArray($userName, $password): bool {
-        foreach (self::USERS as $user) {
-            if($user["usuario"] !== $userName) {
-                throw new UserNotExistsException("El usuario introducido no existe", $userName);
-            } else if ($user["contrasenia"] !== $password) {
-                throw new BadPasswordException("La contraseña introducida es incorrecta");
-            }
-        }
-        return true;
-    }
-
-    public function cacheAnUser(string $userName, string $password, int $instant, int $expiration): void {
+    public function cacheAnUser(string $userName, string $password, int $instant, int $expiration=0): void {
         $countUsers = $this->repository->getUserCount();
-        $passwordHashed = hash("sha256", $password);
+        $hashedPassword = hash("sha256", $password);
 
         $user = new User(
             $countUsers,
             $userName,
-            $passwordHashed,
+            $hashedPassword,
             [new UserAccess(0, $instant)],
             $expiration,
             new UserPreferences(
@@ -62,5 +46,53 @@ class UserServices
         $this->repository->createUser($user);
     }
 
+    /**
+     * @throws UserNotExistsException
+     * @throws BadPasswordException
+     */
+    public function checkUserInArray($userName, $password): bool {
+        foreach (self::USERS as $user) {
+            if($user["usuario"] === $userName) {
+                if ($user["contrasenia"] === $password) {
+                    return true;
+                }
+                throw new BadPasswordException("La contraseña introducida es incorrecta.");
+            }
+        }
+        throw new UserNotExistsException("El usuario introducido no existe:", $userName);
+    }
 
+    public function getUserInCookie(string $userName, string $password): ?User {
+        $users = $this->repository->getAllUsers();
+        $hashedPassword = hash("sha256", $password);
+
+        $usersFiltered =
+            array_filter($users,
+                fn($u) => $u->getUserName() === $userName && $u->getPassword() === $hashedPassword);
+
+        return count($usersFiltered) === 1? reset($usersFiltered): null;
+    }
+
+    public function registerNewAccess(string $userName, int $accessTime): ?User {
+        $user = $this->repository->getUserByName($userName);
+
+        $accesses = $user->getAccesses();
+        array_unshift($accesses, new UserAccess(count($accesses), $accessTime));
+
+        $user->setAccesses($accesses);
+        return $this->repository->patchUser($user);
+    }
+
+    /**
+     * @throws UserNotExistsException
+     */
+    public function deleteUser(string $userName): ?User {
+        $user = $this->repository->getUserByName($userName);
+
+        if(empty($user)) {
+            throw new UserNotExistsException("El usuario a eliminar no existe", $userName);
+        }
+
+        return $this->repository->deleteUser($user);
+    }
 }
