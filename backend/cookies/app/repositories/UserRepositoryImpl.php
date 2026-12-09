@@ -6,26 +6,34 @@ use mappers\UserMapper;
 use models\User;
 use function Ds\set;
 
-class UserRepositoryImpl implements UserRepository
-{
+class UserRepositoryImpl implements UserRepository {
+    public function __construct() {}
+
     /**
      * @throws JsonException
      */
-    public function __construct()
-    {
-        $this->refreshUsers();
+    public function getUserList(): array {
+        $registeredUsers = $_COOKIE["users"] ?? json_encode([]);
+
+        return
+            array_map(fn($u) => trim($u), json_decode($registeredUsers, flags:JSON_THROW_ON_ERROR));
     }
 
     /**
      * @throws JsonException
+     * @return array<string, User>
      */
     public function refreshUsers(): array {
-        $registeredUsers = $_COOKIE["users"] ?? json_encode([]);
-        return json_decode($registeredUsers, true, flags:JSON_THROW_ON_ERROR);
+        $userList = $this->getUserList();
+
+        return
+            array_map(fn($arrayUser) => UserMapper::arrayToUser($arrayUser),
+                array_map(fn($userCoded) => json_decode($userCoded, true, flags: JSON_THROW_ON_ERROR),
+                    array_map(fn($uName) => $_COOKIE[$uName], $userList)));
     }
 
     /**
-     * Crea o actualiza las cookies con las claves de los usuarios. Se organizan de esta manera:
+     * Crea las cookies con las claves de los usuarios. Se organizan de esta manera:
      * <ul>
      *     <li><b>Cookie principal:</b> Índice de los usuarios cacheados</li>
      *     <li><b>Cookies de cada usuario...</b></li>
@@ -35,36 +43,52 @@ class UserRepositoryImpl implements UserRepository
      * @throws JsonException
      */
     public function createUser(User $user): bool {
-        $users = $this->refreshUsers();
+        $users = $this->getUserList();
 
-        $users[] = "user-{$user->getUserId()}";
+        $users[] = "user-{$user->getUserName()}";
         $usersCoded = json_encode($users);
 
         // Actualiza la cookie del navegador
         $uploadKeysResult = setcookie("users", $usersCoded);
 
         // Actualiza la variable
-        $_COOKIE["users"] = $users;
+        $_COOKIE["users"] = $usersCoded;
 
         $userCoded = json_encode($user);
         $uploadUserResult = setcookie(
-            "user-{$user->getUserId()}",
+            "user-{$user->getUserName()}",
             $userCoded,
             $user->getSessionExpiration()
         );
-        $_COOKIE["user-{$user->getUserId()}"] = $userCoded;
+        $_COOKIE["user-{$user->getUserName()}"] = $userCoded;
 
         return $uploadKeysResult && $uploadUserResult;
     }
 
     /**
+     * Método no recomendado, ya que no está optimizado. En su lugar se usa el de recoger usuario por su nombre.
      * @throws JsonException
      */
-    public function getUserByStringId(string $id): User {
+    public function getUserById(int $id): ?User {
         $users = $this->refreshUsers();
+        $userWithId = array_filter($users, fn($u) => $u->getUserId() === $id);
 
-        $userArray = $users[$id];
-        return UserMapper::arrayToUser($userArray);
+        return reset($userWithId);
+    }
+
+    /**
+     * @param string $userNameId El nombre del usuario, SIN el prefijo 'user'
+     * @return User|null
+     */
+    public function getUserByName(string $userNameId): ?User {
+        $user = $_COOKIE["user-$userNameId"];
+
+        if(empty($user)) {
+            return null;
+        }
+
+        $userDecrypted = json_decode($user, true);
+        return UserMapper::arrayToUser($userDecrypted);
     }
 
     /**
@@ -72,44 +96,39 @@ class UserRepositoryImpl implements UserRepository
      * @throws JsonException
      */
     public function getAllUsers(): array {
-        $users = $this->refreshUsers();
-
-        $keys = array_keys($users);
-        return array_map(fn($k) => $this->getUserByStringId($k), $keys);
+        return $this->refreshUsers();
     }
 
     /**
      * @throws JsonException
      */
     public function getUserCount(): int {
-        return count($this->refreshUsers());
+        return count($this->getUserList());
     }
 
-    /**
-     * @throws JsonException
-     */
     public function patchUser(User $user): User {
         $userCoded = json_encode($user);
-        $stringId = "user-{$user->getUserId()}";
+        $stringId = "user-{$user->getUserName()}";
 
         setcookie($stringId, $userCoded, $user->getSessionExpiration());
         $_COOKIE[$stringId] = $userCoded;
 
-        return $this->getUserByStringId($stringId);
+        return $this->getUserByName($user->getUserName());
     }
 
     /**
      * @throws JsonException
      */
     public function deleteUser(User $user): User {
-        $users = $this->refreshUsers();
-        $stringId = "user-{$user->getUserId()}";
+        $users = $this->getUserList();
+        $stringId = "user-{$user->getUserName()}";
 
-        array_filter($users, fn($u, $key) => $key != $stringId);
+        $usersFiltered = array_filter($users, fn($userNameId) => $userNameId !== $stringId);
+        $usersEncoded = json_encode($usersFiltered);
 
         // Desindexa el usuario
-        setcookie("users", $users);
-        $_COOKIE["users"] = $users;
+        setcookie("users", $usersEncoded);
+        $_COOKIE["users"] = $usersEncoded;
 
         // Elimina la cookie
         setcookie($stringId, "", time() - 3600);
@@ -117,5 +136,4 @@ class UserRepositoryImpl implements UserRepository
 
         return $user;
     }
-
 }
