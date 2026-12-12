@@ -7,6 +7,7 @@
     <span>Contraseña</span></br>
     <input type="text" name="contrasenia" required> <br>
     <br>
-    <button type="submit">Iniciar sesión</button>
+    <button type="submit" name="inicioSesion" value="inicioSesion">Iniciar sesión</button>
+    <button type="submit" name="otroBoton" value="otroBoton">Hola</button>
 </form>
 

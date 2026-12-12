@@ -13,12 +13,6 @@ class UserServices
 {
     private readonly UserRepository $repository;
 
-    const USERS = [
-        ["usuario" => "ana", "contrasenia" => "ana123"],
-        ["usuario" => "pablo", "contrasenia" => "pablo456"],
-        ["usuario" => "maria", "contrasenia" => "pablo789"],
-    ];
-
     /**
      * @param UserRepository $repository
      */
@@ -46,22 +40,6 @@ class UserServices
         $this->repository->createUser($user);
     }
 
-    /**
-     * @throws UserNotExistsException
-     * @throws BadPasswordException
-     */
-    public function checkUserInArray($userName, $password): bool {
-        foreach (self::USERS as $user) {
-            if($user["usuario"] === $userName) {
-                if ($user["contrasenia"] === $password) {
-                    return true;
-                }
-                throw new BadPasswordException("La contraseña introducida es incorrecta.");
-            }
-        }
-        throw new UserNotExistsException("El usuario introducido no existe:", $userName);
-    }
-
     public function getUserInCookie(string $userName, string $password): ?User {
         $users = $this->repository->getAllUsers();
         $hashedPassword = hash("sha256", $password);
@@ -86,10 +64,58 @@ class UserServices
     /**
      * @throws UserNotExistsException
      */
-    public function deleteUser(string $userName): ?User {
+    public function saveUserPreferences(string $userName, UserPreferences $preferences): ?User {
         $user = $this->repository->getUserByName($userName);
 
         if(empty($user)) {
+            throw new UserNotExistsException("El usuario a modificar no existe", $userName);
+        }
+
+        $user->setUserPreferences($preferences);
+        return $this->repository->patchUser($user);
+    }
+
+    /**
+     * @throws UserNotExistsException
+     */
+    public function deleteAccessHistory(string $userName): ?User {
+        $user = $this->repository->getUserByName($userName);
+
+        if(empty($user)) {
+            throw new UserNotExistsException("El usuario a modificar no existe", $userName);
+        }
+
+        $user->setAccesses([]);
+        return $this->repository->patchUser($user);
+    }
+
+    /**
+     * @throws UserNotExistsException
+     */
+    public function resetPreferences(string $userName): ?User {
+        $user = $this->repository->getUserByName($userName);
+
+        if(empty($user)) {
+            throw new UserNotExistsException("El usuario a modificar no existe", $userName);
+        }
+
+        $preferences = new UserPreferences(
+            UserPreferences::DEFAULT_APP_THEME,
+            UserPreferences::DEFAULT_MESSAGE_COLOR,
+            UserPreferences::DEFAULT_HISTORY_OPTION
+        );
+
+        $user->setUserPreferences($preferences);
+        return $this->repository->patchUser($user);
+    }
+
+    /**
+     * @throws UserNotExistsException
+     */
+    public function deleteUser(string $userName): ?User {
+        $user = $this->repository->getUserByName($userName);
+
+        if (empty($user)) {
             throw new UserNotExistsException("El usuario a eliminar no existe", $userName);
         }
 

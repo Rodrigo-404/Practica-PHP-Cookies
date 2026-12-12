@@ -6,16 +6,16 @@ use Throwable;
 
 class EmptyCampException extends \Exception
 {
-    private array $campos;
+    private array $camps;
     #[Pure]
-    public function __construct(string $message = "", array $campos = [], int $code = 0, ?Throwable $previous = null)
+    public function __construct(string $message = "", array $camps = [], int $code = 0, ?Throwable $previous = null)
     {
         parent::__construct($message, $code, $previous);
-        $this->campos = $campos;
+        $this->camps = $camps;
     }
 
-    public function getCampos(): array
+    public function getCamps(): array
     {
-        return $this->campos;
+        return $this->camps;
     }
 }

@@ -3,51 +3,46 @@ include_once("autoload.php");
 
 use exceptions\BadPasswordException;
 use exceptions\EmptyCampException;
+use exceptions\HtmlElementNotExistsException;
 use exceptions\UserNotExistsException;
 use repositories\UserRepositoryImpl;
+use services\RegistryServices;
 use services\UserServices;
-use utils\PanelUtils;
-
-$userServices = new UserServices(new UserRepositoryImpl());
+use utils\PanelRenderer;
 
 $userName = $_POST["nombreUsuario"] ?? null;
 $password = $_POST["contrasenia"] ?? null;
 
-/**
- * @throws EmptyCampException cuando un campo llega vacío
- */
-function checkCamps($userName, $password): void {
-    if (empty($userName) || empty($password)) {
-        $errors = [];
+$loginButton = $_POST["inicioSesion"] ?? null;
+$savePreferencesButton = $_POST["savePreferences"] ?? null;
+$deleteHistoryButton = $_POST["deleteHistory"] ?? null;
+$resetPreferencesButton = $_POST["resetPreferences"] ?? null;
+$deleteAllButton = $_POST["deleteAll"] ?? null;
 
-        if (empty($userName)) {
-            $errors[] = "nombre de usuario";
-        }
-        if (empty($password)) {
-            $errors[] = "contraseña";
-        }
-
-        throw new EmptyCampException("<b>Se han introducido uno o más campos sin rellenar: </b>", $errors);
-    }
-}
+$userServices = new UserServices(new UserRepositoryImpl());
+$registryServices = new RegistryServices($userServices);
 
 try {
-    checkCamps($userName, $password);
+    $user = match (true) {
+        $loginButton !== null => $registryServices->doLogin($userName, $password),
+        $savePreferencesButton !== null => $registryServices->savePreferences($userName),
+        $deleteHistoryButton !== null => $registryServices->deleteHistory($userName),
+        $resetPreferencesButton !== null => $registryServices->resetPreferences($userName)
+    };
 
-    $userServices->checkUserInArray($userName, $password);
-    $user = $userServices->getUserInCookie($userName, $password);
-
-    if($user === null) {
-        $userServices->cacheAnUser($userName, $password, time());
-        $user = $userServices->getUserInCookie($userName, $password);
+    if($deleteAllButton === null && $user !== null) {
+        PanelRenderer::updateUserPanel($user);
     } else {
-        $user = $userServices->registerNewAccess($userName, time());
+        $user = $registryServices->deleteAllData($userName);
+
+        echo
+            "<h2>Usuario eliminado</h2>" .
+            "El usuario {$user->getUserName()} ha sido eliminado.<br>" .
+            "Vuelve al <a href='../autenticacion.php'>formulario</a> para registrarse.";
     }
 
-    PanelUtils::updateUserPanel($user);
-
 } catch (EmptyCampException $e) {
-    $emptyCamps = join(", ", $e->getCampos());
+    $emptyCamps = join(", ", $e->getCamps());
 
     echo "<h2>Error por campos vacíos</h2>" .
         "{$e->getMessage()} $emptyCamps. </br>" .
@@ -61,6 +56,11 @@ try {
 } catch (BadPasswordException $e) {
     echo "<h2>Error por contraseña incorrecta</h2>" .
         "{$e->getMessage()}. </br>" .
+        "Vuelve al <a href='../autenticacion.php'>formulario</a> para introducir los datos de nuevo.";
+
+} catch (HtmlElementNotExistsException $e) {
+    echo "<h2>Elemento no existente</h2>" .
+        "{$e->getMessage()} </br>" .
         "Vuelve al <a href='../autenticacion.php'>formulario</a> para introducir los datos de nuevo.";
 
 }
