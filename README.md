@@ -1,10 +1,9 @@
 # Proyecto PHP con Cookies
 
----
 ## Ejecución del código
 ### 1. En el navegador
 #### Url con path para probar el proyecto:
-http://127.0.0.1:8080/cookies/main.php
+http://127.0.0.1:8080/cookies/app/autenticacion.php
 
 > [!WARNING]
 >Si se introduce la url sin el path `/cookies` el proyecto no funcionará.
