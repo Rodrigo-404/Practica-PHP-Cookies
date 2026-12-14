@@ -3,7 +3,6 @@ namespace utils;
 
 use DateTime;
 use Exception;
-use models\User;
 use models\UserAccess;
 use models\UserPreferences;
 
@@ -14,6 +13,10 @@ class PanelUtils
      * @return string
      */
     public static function getLastAccess(array $accesses): string {
+        if(empty($accesses)) {
+            return "<b>No hay ningún acceso registrado</b>";
+        }
+
         $lastAccess = reset($accesses);
 
         return DateFormatter::getDateTime($lastAccess->getAccessTime());
@@ -25,7 +28,15 @@ class PanelUtils
      * @throws Exception
      */
     public static function getTimeSinceLastAccess(array $accesses): string {
-        $lastAccess = reset($accesses);
+        if(empty($accesses)) {
+            return "<b>Sin accesos</b>";
+        }
+        if(count($accesses) === 1) {
+            $lastAccess = reset($accesses);
+        } else {
+            $lastAccess = $accesses[1];
+        }
+
         $accessTime = $lastAccess->getAccessTime();
 
         $todayDate = new DateTime("now");
@@ -41,8 +52,11 @@ class PanelUtils
      * @return string
      */
     public static function getFirstAccess(array $accesses): string {
-        $access = $accesses[count($accesses)-1];
+        if(empty($accesses)) {
+            return "<b>Sin accesos</b>";
+        }
 
+        $access = $accesses[count($accesses)-1];
         return DateFormatter::getDateTime($access->getAccessTime());
     }
 
@@ -51,6 +65,9 @@ class PanelUtils
      * @return string
      */
     public static function getAccessBeforeTheLastOne(array $accesses): string {
+        if(empty($accesses)) {
+            return "<b>Sin accesos</b>";
+        }
         if(count($accesses) === 1) {
             return DateFormatter::getDateTime(reset($accesses)->getAccessTime());
         }
@@ -65,7 +82,7 @@ class PanelUtils
      * @return string
      */
     public static function getHistoryVisibility(UserPreferences $preferences): string {
-        return $preferences->isShowAccessHistory()? ".visible": ".noVisible";
+        return $preferences->isShowAccessHistory()? "visible": "noVisible";
     }
 
     /**
@@ -73,12 +90,15 @@ class PanelUtils
      * @return string
      */
     public static function getLast5Accesses(array $accesses): string {
+        if(empty($accesses)) {
+            return "<b>Sin accesos</b>";
+        }
         $last5Accesses = array_slice($accesses, 0, 5, true);
 
         $rows =
             array_map(fn($r) =>
                 "<tr>
-                    <td>{$r->getAccessId()}</td> 
+                    <td> " . $r->getAccessId()+1 . "</td> 
                     <td>". DateFormatter::formatToLocalDate($r->getAccessTime())."</td>
                     <td>". TimeFormatter::formatToLocalTime($r->getAccessTime()) ."</td>
                 </tr>",

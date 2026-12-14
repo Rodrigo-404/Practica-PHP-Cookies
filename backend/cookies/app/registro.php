@@ -27,7 +27,8 @@ try {
         $loginButton !== null => $registryServices->doLogin($userName, $password),
         $savePreferencesButton !== null => $registryServices->savePreferences($userName),
         $deleteHistoryButton !== null => $registryServices->deleteHistory($userName),
-        $resetPreferencesButton !== null => $registryServices->resetPreferences($userName)
+        $resetPreferencesButton !== null => $registryServices->resetPreferences($userName),
+        default => null
     };
 
     if($deleteAllButton === null && $user !== null) {
@@ -36,31 +37,57 @@ try {
         $user = $registryServices->deleteAllData($userName);
 
         echo
-            "<h2>Usuario eliminado</h2>" .
-            "El usuario {$user->getUserName()} ha sido eliminado.<br>" .
-            "Vuelve al <a href='../autenticacion.php'>formulario</a> para registrarse.";
+            "<div class='error'>
+                <h2>Usuario eliminado</h2>
+                <span>El usuario {$user->getUserName()} ha sido eliminado.</span>
+                <span>Vuelve al <a href='autenticacion.php'>formulario</a> para registrarse</span>
+            </div>";
     }
 
 } catch (EmptyCampException $e) {
     $emptyCamps = join(", ", $e->getCamps());
 
-    echo "<h2>Error por campos vacíos</h2>" .
-        "{$e->getMessage()} $emptyCamps. </br>" .
-        "Vuelve al <a href='../autenticacion.php'>formulario</a> para introducir los datos de nuevo.";
+    echo
+        "<div class='error'>
+            <h2>Error por campos vacíos</h2>
+            <span>{$e->getMessage()} $emptyCamps</span></br>
+            <span>Vuelve al <a href='autenticacion.php'>formulario</a> para introducir los datos de nuevo</span>.
+        </div>";
 
 } catch (UserNotExistsException $e) {
-    echo "<h2>Error por el nombre de usuario</h2>" .
-        "{$e->getMessage()} {$e->getUserName()}. </br>" .
-        "Vuelve al <a href='../autenticacion.php'>formulario</a> para introducir los datos de nuevo.";
+    echo
+        "<div class='error'>
+            <h2>Error por el nombre de usuario</h2>
+            <span>{$e->getMessage()} {$e->getUserName()}</br></span>
+            <span>Vuelve al <a href='autenticacion.php'>formulario</a> para introducir los datos de nuevo.</span>
+        </div>";
 
 } catch (BadPasswordException $e) {
-    echo "<h2>Error por contraseña incorrecta</h2>" .
-        "{$e->getMessage()}. </br>" .
-        "Vuelve al <a href='../autenticacion.php'>formulario</a> para introducir los datos de nuevo.";
+    echo
+        "<div class='error'>
+            <h2>Error por contraseña incorrecta</h2>
+            <span>{$e->getMessage()} </br></span>
+            <span>Vuelve al <a href='autenticacion.php'>formulario</a> para introducir los datos de nuevo.</span>
+        </div>";
 
 } catch (HtmlElementNotExistsException $e) {
-    echo "<h2>Elemento no existente</h2>" .
-        "{$e->getMessage()} </br>" .
-        "Vuelve al <a href='../autenticacion.php'>formulario</a> para introducir los datos de nuevo.";
+    echo "<div class='error'>
+            <h2>Elemento HTML no existente</h2>
+            <span>{$e->getMessage()} </br></span>
+            <span>Vuelve al <a href='autenticacion.php'>formulario</a> para introducir los datos de nuevo.</span>
+        </div>";
+
+} catch (JsonException $e) {
+    echo "<div class='error'>
+            <h2>Error al deserializar un JSON</h2>
+            <span>{$e->getMessage()} </br></span>
+            <span>Vuelve al <a href='autenticacion.php'>formulario</a> para introducir los datos de nuevo.</span>
+        </div>";
 
 }
+?>
+<html lang="es">
+<head>
+    <link rel="stylesheet" href="../resources/login.css">
+</head>
+</html>

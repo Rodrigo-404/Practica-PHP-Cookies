@@ -1,0 +1,439 @@
+:root {
+    --bg-page: #ffffff;
+    --bg-header: #fafafa;
+    --bg-card: #ffffff;
+    --bg-btn-secondary: #f3f4f6;
+    --bg-btn-secondary-hover: #e5e7eb;
+    --bg-btn-outline-hover: #f9fafb;
+    --bg-danger-hover: #fef2f2;
+    --border-color: #e5e7eb;
+    --border-subtle: #f3f4f6;
+    --border-danger-hover: #fecaca;
+    --text-primary: #111827;
+    --text-secondary: #6b7280;
+    --text-muted: #4b5563;
+    --accent-black: #111827;
+    --accent-blue: #2563eb;
+    --accent-green: #16a34a;
+    --accent-red: #ef4444;
+    --ring-outer: #9ca3af;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    background-color: var(--bg-page);
+}
+
+html:has(#darkTheme:checked) {
+    --bg-page: #111827;
+    --bg-header: #1f2937;
+    --bg-card: #1f2937;
+    --bg-btn-secondary: #374151;
+    --bg-btn-secondary-hover: #4b5563;
+    --bg-btn-outline-hover: #1f2937;
+    --bg-danger-hover: #451a1a;
+    --border-color: #374151;
+    --border-subtle: #1f2937;
+    --border-danger-hover: #7f1d1d;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+    --text-muted: #d1d5db;
+    --accent-black: #f9fafb;
+    --ring-outer: #6b7280;
+}
+
+body {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 16px 20px 32px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text-primary);
+    background-color: var(--bg-page);
+}
+
+/* Cabecera */
+header {
+    background-color: var(--bg-header);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+}
+
+#tittle {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+#welcome {
+    margin: 0 0 8px 0;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+body:has(#black:checked) #welcome {
+    color: var(--accent-black);
+}
+
+body:has(#blue:checked) #welcome {
+    color: var(--accent-blue);
+}
+
+body:has(#green:checked) #welcome {
+    color: var(--accent-green);
+}
+
+body:has(#red:checked) #welcome {
+    color: var(--accent-red);
+}
+
+#actualAccess {
+    display: block;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+/* Tarjetas de resumen y fechas de acceso */
+#cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.accessCard {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.accessCard span {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.accessCard strong {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+#firstAndLastAccess {
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+}
+
+#firstAndLastAccess table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#firstAndLastAccess td {
+    padding: 4px 0;
+    font-size: 13px;
+}
+
+#firstAndLastAccess td:first-child {
+    color: var(--text-secondary);
+    text-align: left;
+}
+
+#firstAndLastAccess td:last-child {
+    color: var(--text-primary);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Historial de accesos */
+article #accessHistory {
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+}
+
+article #accessHistory h3,
+#userPreferences h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 12px 0;
+}
+
+#history table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#history tr {
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+#history tr:last-child {
+    border-bottom: none;
+}
+
+#history td {
+    padding: 9px 0;
+    font-size: 13px;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+}
+
+#history td:nth-child(1) {
+    width: 10%;
+}
+
+#history td:nth-child(2) {
+    width: 52%;
+}
+
+#history td:nth-child(3) {
+    width: 38%;
+}
+
+/* Preferencias de usuario */
+#userPreferences {
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+}
+
+#appTheme {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 20px;
+    margin-bottom: 16px;
+}
+
+#appTheme > span {
+    flex-basis: 100%;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+}
+
+#appTheme > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#appTheme input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-color);
+    background-color: var(--bg-card);
+    cursor: pointer;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+#appTheme input[type="radio"]:checked {
+    border-color: var(--accent-black);
+    background-color: var(--bg-page);
+    box-shadow: inset 0 0 0 5px var(--accent-black);
+}
+
+#appTheme label,
+#userPreferences #accessHistory label {
+    font-size: 13.5px;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+/* Selector de color */
+#messageColor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-bottom: 16px;
+}
+
+#messageColor::before {
+    content: "Color del mensaje de bienvenida";
+    flex-basis: 100%;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+}
+
+#messageColor input[type="radio"].color {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    cursor: pointer;
+    margin: 0;
+    border: none;
+    transition: box-shadow 0.15s ease;
+}
+
+#messageColor #black {
+    background-color: #111827;
+}
+
+#messageColor #blue {
+    background-color: var(--accent-blue);
+}
+
+#messageColor #green {
+    background-color: var(--accent-green);
+}
+
+#messageColor #red {
+    background-color: var(--accent-red);
+}
+
+#messageColor input[type="radio"].color:checked {
+    box-shadow: 0 0 0 2px var(--bg-page), 0 0 0 3.5px var(--ring-outer);
+}
+
+/* Checkbox mostrar historial */
+#userPreferences #accessHistory {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+#showHistory {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-color);
+    background-color: var(--bg-card);
+    cursor: pointer;
+    margin: 0;
+    position: relative;
+    flex-shrink: 0;
+}
+
+#showHistory:checked {
+    background-color: var(--accent-black);
+    border-color: var(--accent-black);
+}
+
+#showHistory:checked::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 4px;
+    height: 8px;
+    border: solid var(--bg-page);
+    border-width: 0 1.8px 1.8px 0;
+    transform: translate(-50%, -60%) rotate(45deg);
+}
+
+/* Botones */
+button {
+    width: 100%;
+    padding: 11px 16px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+#savePreferences {
+    background-color: var(--bg-btn-secondary);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+}
+
+#savePreferences:hover {
+    background-color: var(--bg-btn-secondary-hover);
+}
+
+/* Gestión de cookies */
+#cookiesSection {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#cookiesSection::before {
+    content: "Gestión de cookies";
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+#cookiesSection button {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+#cookiesSection button:hover {
+    background-color: var(--bg-btn-outline-hover);
+}
+
+#cookiesSection #deleteAll:hover {
+    background-color: var(--bg-danger-hover);
+    border-color: var(--border-danger-hover);
+}
+
+/* Clases utilitarias existentes */
+.messageBlack {
+    color: var(--accent-black);
+}
+
+.messageBlue {
+    color: var(--accent-blue);
+}
+
+.messageGreen {
+    color: var(--accent-green);
+}
+
+.messageRed {
+    color: var(--accent-red);
+}
+
+#cookiesSection button.messageRed {
+    color: var(--accent-red);
+}
+
+.visible {
+    display: block;
+}
+
+article #accessHistory.noVisible,
+.noVisible {
+    display: none;
+}
+
+@media (max-width: 340px) {
+    #cards {
+        grid-template-columns: 1fr;
+    }
+}

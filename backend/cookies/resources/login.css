@@ -1,0 +1,79 @@
+* {
+    font-family: system-ui;
+    box-sizing: border-box;
+    padding: 0px;
+    margin: 0px;
+}
+:root {
+    --bg-page: #ffffff;
+    --bg-header: #fafafa;
+    --bg-card: #ffffff;
+    --bg-btn-secondary: #f3f4f6;
+    --bg-btn-secondary-hover: #e5e7eb;
+    --bg-btn-outline-hover: #f9fafb;
+    --bg-danger-hover: #fef2f2;
+    --border-color: #e5e7eb;
+    --border-subtle: #f3f4f6;
+    --border-danger-hover: #fecaca;
+    --text-primary: #111827;
+    --text-secondary: #6b7280;
+    --text-muted: #4b5563;
+    --accent-black: #111827;
+    --accent-blue: #2563eb;
+    --accent-green: #16a34a;
+    --accent-red: #ef4444;
+    --ring-outer: #9ca3af;
+}
+body:has(#autenticacion) {
+    min-height: 100vh;
+    min-width: 100vw;
+
+    place-content: center;
+}
+body:has(.error) {
+    place-content: center;
+}
+
+body form#autenticacion, .error {
+    border: 1px solid;
+    border-radius: 10px;
+
+    padding: 50px 100px;
+
+    display: grid;
+    margin: 0 auto;
+
+    gap: 20px;
+}
+body form#autenticacion {
+    background-color: var(--bg-header);
+    border-color: #d1d5db;
+    width: 500px;
+}
+form#autenticacion section {
+    display: grid;
+}
+form#autenticacion input {
+    padding: 8px;
+    border: 2px solid #d1d5db;
+    border-radius: 5px;
+}
+body #inicioSesion {
+    color: white;
+    font-weight: bold;
+
+    background-color: var(--accent-blue);
+    border: 1px solid var(--text-secondary);
+    border-radius: 5px;
+
+    padding: 8px;
+}
+.error {
+    width: 700px;
+    background-color: var(--bg-danger-hover);
+    border-color: var(--border-danger-hover);
+}
+.error h2 {
+    text-align: center;
+    margin-bottom: 10px;
+}
