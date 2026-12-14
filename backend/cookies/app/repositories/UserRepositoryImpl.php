@@ -4,6 +4,7 @@ namespace repositories;
 use JsonException;
 use mappers\UserMapper;
 use models\User;
+use utils\ArrayUtils;
 use function Ds\set;
 
 class UserRepositoryImpl implements UserRepository {
@@ -12,7 +13,7 @@ class UserRepositoryImpl implements UserRepository {
     /**
      * @throws JsonException
      */
-    public function getUserList(): array {
+    private function getUserList(): array {
         $registeredUsers = $_COOKIE["users"] ?? json_encode([]);
 
         return
@@ -23,13 +24,40 @@ class UserRepositoryImpl implements UserRepository {
      * @throws JsonException
      * @return array<string, User>
      */
-    public function refreshUsers(): array {
+    private function refreshUsers(): array {
         $userList = $this->getUserList();
 
         return
             array_map(fn($arrayUser) => UserMapper::arrayToUser($arrayUser),
-                array_map(fn($userCoded) => json_decode($userCoded, true, flags: JSON_THROW_ON_ERROR),
-                    array_map(fn($uName) => $_COOKIE[$uName], $userList)));
+            array_map(fn($userCoded) => json_decode($userCoded, true, flags: JSON_THROW_ON_ERROR),
+            array_map(fn($uName) => $_COOKIE[$uName],
+                $userList)));
+    }
+
+    private function indexUser(array $users, User $user): bool {
+        $users[] = "user-{$user->getUserName()}";
+        $usersCoded = json_encode($users);
+
+        // Actualiza la cookie del navegador
+        $uploadKeysResult = setcookie("users", $usersCoded);
+
+        // Actualiza la variable
+        $_COOKIE["users"] = $usersCoded;
+
+        return $uploadKeysResult;
+    }
+
+    private function desIndexUser(array $users, User $user): bool {
+        $stringId = "user-{$user->getUserName()}";
+
+        $usersFiltered = array_filter($users, fn($userNameId) => $userNameId !== $stringId);
+        $usersEncoded = json_encode($usersFiltered);
+
+        // Desindexa el usuario
+        $uploadKeysResult = setcookie("users", $usersEncoded);
+        $_COOKIE["users"] = $usersEncoded;
+
+        return $uploadKeysResult;
     }
 
     /**
@@ -45,14 +73,7 @@ class UserRepositoryImpl implements UserRepository {
     public function createUser(User $user): bool {
         $users = $this->getUserList();
 
-        $users[] = "user-{$user->getUserName()}";
-        $usersCoded = json_encode($users);
-
-        // Actualiza la cookie del navegador
-        $uploadKeysResult = setcookie("users", $usersCoded);
-
-        // Actualiza la variable
-        $_COOKIE["users"] = $usersCoded;
+        $uploadKeysResult = $this->indexUser($users, $user);
 
         $userCoded = json_encode($user);
         $uploadUserResult = setcookie(
@@ -79,12 +100,22 @@ class UserRepositoryImpl implements UserRepository {
     /**
      * @param string $userNameId El nombre del usuario, SIN el prefijo 'user'
      * @return User|null
+     * @throws JsonException
      */
     public function getUserByName(string $userNameId): ?User {
-        $user = $_COOKIE["user-$userNameId"];
+        $userKey = "user-$userNameId";
+        $user = $_COOKIE[$userKey] ?? null;
 
+        // Desindexa el usuario si no existe.
         if(empty($user)) {
+            $this->desIndexUser($this->getUserList(), $user);
             return null;
+        }
+
+        // Si por algún motivo no está indexado se indexa.
+        $users = $this->getUserList();
+        if (!ArrayUtils::any($users, fn($k) => $k === $userKey)) {
+            $this->indexUser($users, $user);
         }
 
         $userDecrypted = json_decode($user, true);
@@ -106,6 +137,9 @@ class UserRepositoryImpl implements UserRepository {
         return count($this->getUserList());
     }
 
+    /**
+     * @throws JsonException
+     */
     public function patchUser(User $user): User {
         $userCoded = json_encode($user);
         $stringId = "user-{$user->getUserName()}";
@@ -123,12 +157,7 @@ class UserRepositoryImpl implements UserRepository {
         $users = $this->getUserList();
         $stringId = "user-{$user->getUserName()}";
 
-        $usersFiltered = array_filter($users, fn($userNameId) => $userNameId !== $stringId);
-        $usersEncoded = json_encode($usersFiltered);
-
-        // Desindexa el usuario
-        setcookie("users", $usersEncoded);
-        $_COOKIE["users"] = $usersEncoded;
+        $this->desIndexUser($users, $user);
 
         // Elimina la cookie
         setcookie($stringId, "", time() - 3600);

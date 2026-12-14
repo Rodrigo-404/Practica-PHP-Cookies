@@ -24,8 +24,8 @@ class User implements \JsonSerializable
             string $password,
             array $accesses,
             int $sessionExpiration,
-            ?UserPreferences $userPreferences=null)
-    {
+            ?UserPreferences $userPreferences=null
+    ) {
         $this->userId = $userId;
         $this->userName = $userName;
         $this->password = $password;

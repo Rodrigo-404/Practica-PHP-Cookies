@@ -1,14 +1,14 @@
 <?php
-
 namespace utils;
 
+use DateTime;
 use DateTimeZone;
 
 class TimeFormatter
 {
-    public static function formatToTime(int $time): string {
-        $stringDate = date("D, d M Y H:i:s", $time);
-        $date = date_create($stringDate, DateTimeZone::EUROPE);
+    public static function formatToLocalTime(int $time): string {
+        $date = (new DateTime("@$time"))
+            ->setTimezone(new DateTimeZone("Europe/Madrid"));
 
         return date_format($date, "H:i:s");
     }
