@@ -8,6 +8,7 @@ use models\User;
 use models\UserAccess;
 use models\UserPreferences;
 use repositories\UserRepository;
+use repositories\UserSessionRepository;
 
 class UserServices
 {
@@ -40,7 +41,17 @@ class UserServices
         $this->repository->createUser($user);
     }
 
-    public function getUserInCookie(string $userName, string $password): ?User {
+    /**
+     * @throws JsonException
+     */
+    public function getLastUser(): ?User {
+        if($this->repository instanceof UserSessionRepository) {
+            return $this->repository->getLastUser();
+        }
+        return null;
+    }
+
+    public function getUserInSesion(string $userName, string $password): ?User {
         $users = $this->repository->getAllUsers();
         $hashedPassword = hash("sha256", $password);
 

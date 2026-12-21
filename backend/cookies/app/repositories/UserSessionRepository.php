@@ -6,22 +6,21 @@ use mappers\UserMapper;
 use models\NullUser;
 use models\User;
 use utils\ArrayUtils;
-use function Ds\set;
 
-class UserRepositoryImpl implements UserRepository {
-    public function __construct() {}
+class UserSessionRepository implements UserRepository {
+
+    public function __construct() {
+        session_start();
+    }
 
     private function indexUser(array $users, User $user): bool {
         $users[] = "user-{$user->getUserName()}";
         $usersCoded = json_encode($users);
 
-        // Actualiza la cookie del navegador
-        $uploadKeysResult = setcookie("users", $usersCoded);
-
         // Actualiza la variable
-        $_COOKIE["users"] = $usersCoded;
+        $_SESSION["users"] = $usersCoded;
 
-        return $uploadKeysResult;
+        return true;
     }
 
     private function desIndexUser(array $users, string $userName): bool {
@@ -31,17 +30,16 @@ class UserRepositoryImpl implements UserRepository {
         $usersEncoded = json_encode($usersFiltered);
 
         // Desindexa el usuario
-        $uploadKeysResult = setcookie("users", $usersEncoded);
-        $_COOKIE["users"] = $usersEncoded;
+        $_SESSION["users"] = $usersEncoded;
 
-        return $uploadKeysResult;
+        return true;
     }
 
     /**
      * @throws JsonException
      */
     private function getUserList(): array {
-        $registeredUsers = $_COOKIE["users"] ?? json_encode([]);
+        $registeredUsers = $_SESSION["users"] ?? json_encode([]);
 
         return
             array_map(fn($u) => trim($u), json_decode($registeredUsers, flags:JSON_THROW_ON_ERROR));
@@ -56,7 +54,7 @@ class UserRepositoryImpl implements UserRepository {
 
         // Obtiene usuarios
         $users =
-            array_map(fn($uName) => $_COOKIE[$uName] ?? new NullUser($uName),
+            array_map(fn($uName) => $_SESSION[$uName] ?? new NullUser($uName),
                 $userList);
 
         // Filtra por nulos y los desindexa
@@ -71,16 +69,32 @@ class UserRepositoryImpl implements UserRepository {
 
         return
             array_map(fn($arrayUser) => UserMapper::arrayToUser($arrayUser),
-            array_map(fn($userCoded) => json_decode($userCoded, true, flags: JSON_THROW_ON_ERROR),
-                $nonNullUsers));
+                array_map(fn($userCoded) => json_decode($userCoded, true, flags: JSON_THROW_ON_ERROR),
+                    $nonNullUsers));
+    }
+
+    private function markUserAsLast(User $user): void {
+        $userCoded = json_encode($user);
+
+        $_SESSION["lastUser"] = $userCoded;
     }
 
     /**
-     * Crea las cookies con las claves de los usuarios. Se organizan de esta manera:
-     * <ul>
-     *     <li><b>Cookie principal:</b> Índice de los usuarios cacheados</li>
-     *     <li><b>Cookies de cada usuario...</b></li>
-     * </ul>
+     * @throws JsonException
+     */
+    public function getLastUser(): ?User {
+        $lastUserCoded = $_SESSION["lastUser"];
+        $userArray = json_decode($lastUserCoded, true, flags: JSON_THROW_ON_ERROR);
+
+        if(empty($userArray)) {
+            return null;
+        }
+
+        return UserMapper::arrayToUser($userArray);
+    }
+
+    /**
+     * Crea las cookies con las claves de los usuarios.
      * @param User $user
      * @return bool
      * @throws JsonException
@@ -91,14 +105,10 @@ class UserRepositoryImpl implements UserRepository {
         $uploadKeysResult = $this->indexUser($users, $user);
 
         $userCoded = json_encode($user);
-        $uploadUserResult = setcookie(
-            "user-{$user->getUserName()}",
-            $userCoded,
-            $user->getSessionExpiration()
-        );
-        $_COOKIE["user-{$user->getUserName()}"] = $userCoded;
+        $_SESSION["user-{$user->getUserName()}"] = $userCoded;
 
-        return $uploadKeysResult && $uploadUserResult;
+        $this->markUserAsLast($user);
+        return $uploadKeysResult;
     }
 
     /**
@@ -119,7 +129,7 @@ class UserRepositoryImpl implements UserRepository {
      */
     public function getUserByName(string $userNameId): ?User {
         $userKey = "user-$userNameId";
-        $user = $_COOKIE[$userKey] ?? null;
+        $user = $_SESSION[$userKey] ?? null;
 
         // Desindexa el usuario si no existe.
         if(empty($user)) {
@@ -159,9 +169,9 @@ class UserRepositoryImpl implements UserRepository {
         $userCoded = json_encode($user);
         $stringId = "user-{$user->getUserName()}";
 
-        setcookie($stringId, $userCoded, $user->getSessionExpiration());
-        $_COOKIE[$stringId] = $userCoded;
+        $_SESSION[$stringId] = $userCoded;
 
+        $this->markUserAsLast($user);
         return $this->getUserByName($user->getUserName());
     }
 
@@ -174,9 +184,7 @@ class UserRepositoryImpl implements UserRepository {
 
         $this->desIndexUser($users, $user->getUserName());
 
-        // Elimina la cookie
-        setcookie($stringId, "", time() - 3600);
-        unset($_COOKIE[$stringId]);
+        unset($_SESSION[$stringId]);
 
         return $user;
     }

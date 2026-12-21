@@ -72,11 +72,11 @@ class RegistryServices
         $this->checkCamps($userName, $password);
 
         $this->checkUserInArray($userName, $password);
-        $user = $this->userServices->getUserInCookie($userName, $password);
+        $user = $this->userServices->getUserInSesion($userName, $password);
 
         if($user === null) {
             $this->userServices->cacheAnUser($userName, $password, time());
-            return $this->userServices->getUserInCookie($userName, $password);
+            return $this->userServices->getUserInSesion($userName, $password);
         }
 
         return $this->userServices->registerNewAccess($userName, time());
