@@ -5,7 +5,7 @@ use exceptions\BadPasswordException;
 use exceptions\EmptyCampException;
 use exceptions\HtmlElementNotExistsException;
 use exceptions\UserNotExistsException;
-use repositories\UserRepositoryImpl;
+use repositories\UserSessionRepository;
 use services\RegistryServices;
 use services\UserServices;
 use utils\PanelRenderer;
@@ -19,7 +19,7 @@ $deleteHistoryButton = $_POST["deleteHistory"] ?? null;
 $resetPreferencesButton = $_POST["resetPreferences"] ?? null;
 $deleteAllButton = $_POST["deleteAll"] ?? null;
 
-$userServices = new UserServices(new UserRepositoryImpl());
+$userServices = new UserServices(new UserSessionRepository());
 $registryServices = new RegistryServices($userServices);
 
 try {
@@ -33,6 +33,8 @@ try {
 
     if($deleteAllButton === null && $user !== null) {
         PanelRenderer::updateUserPanel($user);
+    } else if($deleteAllButton === null && $user === null) {
+        header("Location: ./autenticacion.php");
     } else {
         $user = $registryServices->deleteAllData($userName);
 
